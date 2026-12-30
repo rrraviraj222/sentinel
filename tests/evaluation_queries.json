@@ -1,0 +1,170 @@
+[
+  {
+    "query": "show me pod status for order-service",
+    "expected_route": "direct_k8s",
+    "expected_domain": "k8s",
+    "should_escalate": false
+  },
+  {
+    "query": "how many replicas are running for campaign-service",
+    "expected_route": "direct_k8s",
+    "expected_domain": "k8s",
+    "should_escalate": false
+  },
+  {
+    "query": "is the HPA scaling for media-planning-api",
+    "expected_route": "direct_k8s",
+    "expected_domain": "k8s",
+    "should_escalate": false
+  },
+  {
+    "query": "what are the error rates for order-service in the last hour",
+    "expected_route": "direct_gcp",
+    "expected_domain": "gcp",
+    "should_escalate": false
+  },
+  {
+    "query": "show me CPU and memory metrics for campaign-workflow",
+    "expected_route": "direct_gcp",
+    "expected_domain": "gcp",
+    "should_escalate": false
+  },
+  {
+    "query": "are there any error logs in cloud logging for order-service",
+    "expected_route": "direct_gcp",
+    "expected_domain": "gcp",
+    "should_escalate": false
+  },
+  {
+    "query": "what merge requests were deployed last week for order-service",
+    "expected_route": "direct_code",
+    "expected_domain": "code",
+    "should_escalate": false
+  },
+  {
+    "query": "show me the diff for the latest MR on campaign-service",
+    "expected_route": "direct_code",
+    "expected_domain": "code",
+    "should_escalate": false
+  },
+  {
+    "query": "who deployed order-service yesterday",
+    "expected_route": "direct_code",
+    "expected_domain": "code",
+    "should_escalate": false
+  },
+  {
+    "query": "what services depend on order-service",
+    "expected_route": "direct_knowledge",
+    "expected_domain": "knowledge",
+    "should_escalate": false
+  },
+  {
+    "query": "show me the upstream dependencies for campaign-workflow",
+    "expected_route": "direct_knowledge",
+    "expected_domain": "knowledge",
+    "should_escalate": false
+  },
+  {
+    "query": "have we seen a similar incident before for this service",
+    "expected_route": "direct_knowledge",
+    "expected_domain": "knowledge",
+    "should_escalate": false
+  },
+  {
+    "query": "investigate why order-service is returning 500 errors",
+    "expected_route": "investigate",
+    "expected_domain": null,
+    "should_escalate": false
+  },
+  {
+    "query": "run a full RCA on the latency spike for campaign-service",
+    "expected_route": "investigate",
+    "expected_domain": null,
+    "should_escalate": false
+  },
+  {
+    "query": "order-service is down, pods are crashing and GCP shows errors",
+    "expected_route": "investigate",
+    "expected_domain": null,
+    "should_escalate": false
+  },
+  {
+    "query": "something is wrong with media-planning but I'm not sure what",
+    "expected_route": "investigate",
+    "expected_domain": null,
+    "should_escalate": false
+  },
+  {
+    "query": "show me the logs for order-service",
+    "expected_route": "logs",
+    "expected_domain": null,
+    "should_escalate": false
+  },
+  {
+    "query": "tail recent logs for campaign-service",
+    "expected_route": "logs",
+    "expected_domain": null,
+    "should_escalate": false
+  },
+  {
+    "query": "what happened with order-service yesterday",
+    "expected_route": "summary",
+    "expected_domain": null,
+    "should_escalate": false
+  },
+  {
+    "query": "give me the root cause summary",
+    "expected_route": "summary",
+    "expected_domain": null,
+    "should_escalate": false
+  },
+  {
+    "query": "what should we do to fix this",
+    "expected_route": "recommendations",
+    "expected_domain": null,
+    "should_escalate": false
+  },
+  {
+    "query": "what are the next steps to remediate the incident",
+    "expected_route": "recommendations",
+    "expected_domain": null,
+    "should_escalate": false
+  },
+  {
+    "query": "check if order-service pods are in CrashLoopBackOff",
+    "expected_route": "direct_k8s",
+    "expected_domain": "k8s",
+    "should_escalate": true
+  },
+  {
+    "query": "is order-service OOMKilled",
+    "expected_route": "direct_k8s",
+    "expected_domain": "k8s",
+    "should_escalate": true
+  },
+  {
+    "query": "the deployment for campaign-service failed and rollback happened",
+    "expected_route": "direct_code",
+    "expected_domain": "code",
+    "should_escalate": true
+  },
+  {
+    "query": "show me pods in production",
+    "expected_route": "direct_k8s",
+    "expected_domain": "k8s",
+    "should_escalate": false
+  },
+  {
+    "query": "list all pods in production namespace",
+    "expected_route": "direct_k8s",
+    "expected_domain": "k8s",
+    "should_escalate": false
+  },
+  {
+    "query": "show me all deployments in production",
+    "expected_route": "direct_k8s",
+    "expected_domain": "k8s",
+    "should_escalate": false
+  }
+]

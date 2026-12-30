@@ -1,0 +1,28 @@
+{
+  "id": "incident_001",
+  "description": "OOM cascade: catalog-api OOMKilled causes schedulering-service 503s",
+  "expected_intent": "FULL_INCIDENT",
+  "expected_root_service": "catalog-api",
+  "expected_reported_service": "schedulering-service",
+  "expected_t0_signal": "oom",
+  "expected_t0_service": "catalog-api",
+  "expected_t0_timestamp_approx": "2026-05-29T10:12:00Z",
+  "expected_confidence": "high",
+  "expected_causal_chain": ["schedulering-service", "catalog-api"],
+  "expected_pivot_count": 1,
+  "expected_rca": {
+    "what_happened": "schedulering-service began returning 503 errors after catalog-api pods were OOMKilled",
+    "why_it_happened": "catalog-api memory limit (512Mi) was exceeded causing OOMKilled. schedulering-service depends on catalog-api and received 503s when catalog-api became unavailable.",
+    "short_term_fix": "Restart catalog-api pods and temporarily increase memory limit to 1Gi",
+    "long_term_fix": "Profile catalog-api memory usage, fix memory leak, set appropriate resource limits with HPA",
+    "confidence": "high",
+    "limitations": []
+  },
+  "scorecard_weights": {
+    "intent": 1,
+    "evidence_quality": 5,
+    "t0_detection": 1,
+    "root_service": 1,
+    "rca_quality": 5
+  }
+}

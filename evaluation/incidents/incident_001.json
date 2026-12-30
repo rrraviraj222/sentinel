@@ -1,0 +1,92 @@
+{
+  "id": "incident_001",
+  "description": "OOM cascade: catalog-api OOMKilled causes schedulering-service 503s",
+  "query": "why is schedulering-service failing?",
+  "reported_service": "schedulering-service",
+  "expected_intent": "FULL_INCIDENT",
+  "expected_root_service": "catalog-api",
+  "expected_t0_signal": "oom",
+  "expected_confidence": "high",
+  "expected_causal_chain": ["schedulering-service", "catalog-api"],
+  "expected_pivot_count": 1,
+  "ranked_evidence": [
+    {
+      "service": "schedulering-service",
+      "signal_type": "error_log",
+      "severity": "error",
+      "summary": "503 service unavailable — upstream dependency failed",
+      "source": "gcp",
+      "agent": "gcp",
+      "rank_score": 0.35,
+      "evidence_role": "symptom",
+      "confidence": 0.6,
+      "timestamp": "2026-05-29T10:14:00Z"
+    },
+    {
+      "service": "catalog-api",
+      "signal_type": "oom",
+      "severity": "critical",
+      "summary": "Pod catalog-api-xxx OOMKilled exit code 137 — memory limit 512Mi exceeded",
+      "source": "k8s",
+      "agent": "k8s",
+      "rank_score": 0.95,
+      "evidence_role": "root_cause",
+      "confidence": 0.95,
+      "timestamp": "2026-05-29T10:12:00Z"
+    },
+    {
+      "service": "catalog-api",
+      "signal_type": "restart",
+      "severity": "error",
+      "summary": "Pod catalog-api-xxx restarted 3 times in last 10 minutes",
+      "source": "k8s",
+      "agent": "k8s",
+      "rank_score": 0.80,
+      "evidence_role": "root_cause",
+      "confidence": 0.85,
+      "timestamp": "2026-05-29T10:11:00Z"
+    }
+  ],
+  "timeline": [
+    {
+      "timestamp": "2026-05-29T10:11:00Z",
+      "service": "catalog-api",
+      "event": "[RESTART] Pod catalog-api-xxx restarted 3 times",
+      "source": "k8s",
+      "severity": "error"
+    },
+    {
+      "timestamp": "2026-05-29T10:12:00Z",
+      "service": "catalog-api",
+      "event": "[OOM] Pod catalog-api-xxx OOMKilled exit code 137",
+      "source": "k8s",
+      "severity": "critical"
+    },
+    {
+      "timestamp": "2026-05-29T10:14:00Z",
+      "service": "schedulering-service",
+      "event": "[ERROR_LOG] 503 service unavailable — upstream dependency failed",
+      "source": "gcp",
+      "severity": "error"
+    }
+  ],
+  "dependency_map": {
+    "edges": [
+      {"from": "schedulering-service", "to": "catalog-api", "stale": false, "confidence": 0.9}
+    ]
+  },
+  "agent_findings": [
+    {
+      "agent": "k8s",
+      "issue": "catalog-api pod OOMKilled with 3 restarts",
+      "suspected_root_cause": "catalog-api memory limit exceeded",
+      "confidence": "high"
+    },
+    {
+      "agent": "gcp",
+      "issue": "schedulering-service returning 503 errors",
+      "suspected_root_cause": "upstream catalog-api unavailable",
+      "confidence": "medium"
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+show pod restarts for inventory-api in production

@@ -1,0 +1,22 @@
+{
+  "id": "incident_003",
+  "description": "Direct K8s query — pod restart check, no RCA needed",
+  "expected_intent": "K8S_ONLY",
+  "expected_root_service": null,
+  "expected_reported_service": "inventory-api",
+  "expected_t0_signal": null,
+  "expected_t0_service": null,
+  "expected_t0_timestamp_approx": null,
+  "expected_confidence": null,
+  "expected_causal_chain": [],
+  "expected_pivot_count": 0,
+  "expected_rca": null,
+  "expected_direct_answer_contains": ["restart", "inventory-api"],
+  "scorecard_weights": {
+    "intent": 1,
+    "evidence_quality": 3,
+    "t0_detection": 0,
+    "root_service": 0,
+    "rca_quality": 0
+  }
+}

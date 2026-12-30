@@ -1,0 +1,36 @@
+{
+  "service": "inventory-api",
+  "recent_mrs": [
+    {
+      "mr_id": 142,
+      "title": "perf: reduce gRPC timeout to improve response time",
+      "author": "perf-team",
+      "merged_at": "2026-05-28T16:00:00Z",
+      "minutes_before_incident": 18,
+      "risk": "high",
+      "changed_files": [
+        "src/config/grpc_config.yaml",
+        "src/client/grpc_client.py"
+      ],
+      "diff_summary": "Changed grpc_timeout from 30000ms to 5000ms in grpc_config.yaml. Changed DEFAULT_TIMEOUT in grpc_client.py from 30 to 5.",
+      "suspicion_score": 0.95
+    }
+  ],
+  "last_deployment": "2026-05-28T16:00:00Z",
+  "minutes_since_deploy": 18,
+  "ranked_evidence": [
+    {
+      "service": "inventory-api",
+      "signal_type": "deployment",
+      "severity": "warning",
+      "summary": "MR #142 deployed 18 minutes before incident — changed gRPC timeout from 30s to 5s",
+      "source": "code",
+      "agent": "code",
+      "rank_score": 0.75,
+      "evidence_role": "root_cause",
+      "confidence": 0.90,
+      "timestamp": "2026-05-28T16:00:00Z",
+      "raw_ref": "mr/142"
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "trace_id": "def789ghi012",
+  "root_span": {
+    "service": "inventory-api",
+    "operation": "POST /api/v1/kps-data",
+    "start_time": "2026-05-28T16:18:05Z",
+    "duration_ms": 5023,
+    "status": "error",
+    "http_status": 503
+  },
+  "child_spans": [
+    {
+      "service": "n1-strategy-api",
+      "operation": "GET /api/v1/strategy",
+      "start_time": "2026-05-28T16:18:05.050Z",
+      "duration_ms": 4970,
+      "status": "deadline_exceeded",
+      "note": "n1-strategy-api responded in 8200ms but timeout was 5000ms"
+    }
+  ],
+  "ranked_evidence": [
+    {
+      "service": "inventory-api",
+      "signal_type": "trace",
+      "severity": "error",
+      "summary": "inventory-api timed out waiting for n1-strategy-api — timeout 5s but response took 8.2s",
+      "source": "gcp",
+      "agent": "gcp",
+      "rank_score": 0.40,
+      "evidence_role": "contributing_factor",
+      "confidence": 0.80,
+      "timestamp": "2026-05-28T16:18:05Z",
+      "raw_ref": "trace/def789ghi012"
+    }
+  ]
+}

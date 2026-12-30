@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      # ── Step 1: Compile check ──────────────────────────────────────────────
+      - name: Compile check (syntax errors)
+        run: python scripts/compile_check.py
+
+      # ── Step 2: Unit tests ─────────────────────────────────────────────────
+      - name: Run unit tests
+        run: python -m pytest tests/ -v --tb=short -q
+        env:
+          # Minimal env so tests that import config don't fail
+          AWS_REGION: us-east-1
+          BEDROCK_MODEL_ID: test-model
+          GCP_PROJECTS: test-project
+          GITLAB_TOKEN: test-token
+          GITLAB_REPO_URL: https://gitlab.com/test/repo
+          DEFAULT_NAMESPACE: production
+          PROMETHEUS_URL: http://localhost:9090
+
+      # ── Step 3: Replay evaluation ──────────────────────────────────────────
+      - name: Replay evaluation (>= 80% accuracy)
+        run: python evaluation/run_replay.py --threshold 0.80
+        env:
+          AWS_REGION: us-east-1
+          BEDROCK_MODEL_ID: test-model
+          GCP_PROJECTS: test-project
+          GITLAB_TOKEN: test-token
+          DEFAULT_NAMESPACE: production

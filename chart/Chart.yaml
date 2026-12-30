@@ -1,0 +1,11 @@
+apiVersion: v2
+name: sentinel
+description: Sentinel — AI Incident Response & Knowledge Agent
+type: application
+version: 1.0.0
+keywords:
+  - sentinel
+maintainers:
+  - name: developer@example.com
+icon: https://raw.githubusercontent.com/kubernetes/kubernetes/master/logo/logo.png
+engine: gotpl

@@ -1,0 +1,23 @@
+repositories:
+  - name: chartmuseum
+    url: https://chartmuseum.example.com
+---
+helmDefaults:
+  wait: true
+  force: false
+  atomic: true
+  timeout: 300
+---
+environments:
+  default:
+    values:
+      - certificate: arn:aws:acm:eu-west-1:123456789012:certificate/example-cert-id
+      - service_domain: 'sentinel.internal.example.com'
+      - public_domain: 'sentinel.example.com'
+---
+releases:
+  - name: sentinel
+    namespace: sentinel
+    chart: chart
+    values:
+      - values.yaml.gotmpl

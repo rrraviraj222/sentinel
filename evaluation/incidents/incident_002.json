@@ -1,0 +1,90 @@
+{
+  "id": "incident_002",
+  "description": "Deployment regression: inventory-api config change causes latency spike",
+  "query": "why is inventory-api slow?",
+  "reported_service": "inventory-api",
+  "expected_intent": "FULL_INCIDENT",
+  "expected_root_service": "inventory-api",
+  "expected_t0_signal": "deployment",
+  "expected_confidence": "medium",
+  "expected_causal_chain": ["inventory-api"],
+  "expected_pivot_count": 0,
+  "ranked_evidence": [
+    {
+      "service": "inventory-api",
+      "signal_type": "deployment",
+      "severity": "warning",
+      "summary": "MR #142 merged 15 minutes before incident — timeout config changed from 30s to 5s",
+      "source": "code",
+      "agent": "code",
+      "rank_score": 0.75,
+      "evidence_role": "root_cause",
+      "confidence": 0.80,
+      "timestamp": "2026-05-28T16:00:00Z"
+    },
+    {
+      "service": "inventory-api",
+      "signal_type": "latency",
+      "severity": "error",
+      "summary": "p99 latency spiked from 200ms to 8000ms after deployment",
+      "source": "gcp",
+      "agent": "gcp",
+      "rank_score": 0.45,
+      "evidence_role": "symptom",
+      "confidence": 0.75,
+      "timestamp": "2026-05-28T16:18:00Z"
+    },
+    {
+      "service": "inventory-api",
+      "signal_type": "error_log",
+      "severity": "error",
+      "summary": "gRPC deadline exceeded errors — 503 responses to callers",
+      "source": "gcp",
+      "agent": "gcp",
+      "rank_score": 0.35,
+      "evidence_role": "symptom",
+      "confidence": 0.70,
+      "timestamp": "2026-05-28T16:20:00Z"
+    }
+  ],
+  "timeline": [
+    {
+      "timestamp": "2026-05-28T16:00:00Z",
+      "service": "inventory-api",
+      "event": "[DEPLOYMENT] MR #142 deployed — timeout config changed",
+      "source": "code",
+      "severity": "warning"
+    },
+    {
+      "timestamp": "2026-05-28T16:18:00Z",
+      "service": "inventory-api",
+      "event": "[LATENCY] p99 latency spiked to 8000ms",
+      "source": "gcp",
+      "severity": "error"
+    },
+    {
+      "timestamp": "2026-05-28T16:20:00Z",
+      "service": "inventory-api",
+      "event": "[ERROR_LOG] gRPC deadline exceeded — 503 responses",
+      "source": "gcp",
+      "severity": "error"
+    }
+  ],
+  "dependency_map": {
+    "edges": []
+  },
+  "agent_findings": [
+    {
+      "agent": "code",
+      "issue": "MR #142 changed timeout from 30s to 5s",
+      "suspected_root_cause": "inventory-api timeout config regression in MR #142",
+      "confidence": "high"
+    },
+    {
+      "agent": "gcp",
+      "issue": "latency spike and 503 errors after deployment",
+      "suspected_root_cause": "inventory-api timeout too aggressive after config change",
+      "confidence": "medium"
+    }
+  ]
+}

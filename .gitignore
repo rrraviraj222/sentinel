@@ -1,0 +1,48 @@
+# ── Credentials ───────────────────────────────────────────
+.env
+credentials.json
+*.pem
+*.key
+
+# ── Runtime data (all generated, never commit) ────────────
+artifacts/
+cache/
+data/
+logs/
+src/cache/
+src/logs/
+config/
+!config/incident_config.json
+
+# ── Internal docs ─────────────────────────────────────────
+docs/
+
+# ── Python ────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.pyo
+.Python
+venv/
+.venv/
+*.egg-info/
+dist/
+build/
+
+# ── IDE ───────────────────────────────────────────────────
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# ── OS ────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+
+# ── Pytest ────────────────────────────────────────────────
+.pytest_cache/
+htmlcov/
+.coverage
+
+# ── Temp / backup ─────────────────────────────────────────
+*.bak
+*.tmp

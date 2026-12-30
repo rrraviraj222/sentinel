@@ -1,0 +1,83 @@
+{
+  "namespace": "production",
+  "pods": [
+    {
+      "name": "catalog-api-7bd5799df-xdspt",
+      "status": "OOMKilled",
+      "restart_count": 3,
+      "container": "catalog-api",
+      "memory_limit": "512Mi",
+      "memory_usage_at_oom": "511Mi",
+      "exit_code": 137,
+      "last_restart": "2026-05-29T10:12:00Z"
+    },
+    {
+      "name": "catalog-api-7bd5799df-abc12",
+      "status": "Running",
+      "restart_count": 1,
+      "container": "catalog-api",
+      "memory_limit": "512Mi",
+      "memory_usage": "480Mi",
+      "last_restart": "2026-05-29T10:11:30Z"
+    },
+    {
+      "name": "schedulering-service-6c9f8d-xyz99",
+      "status": "Running",
+      "restart_count": 0,
+      "container": "schedulering-service",
+      "memory_limit": "1Gi",
+      "memory_usage": "320Mi"
+    }
+  ],
+  "events": [
+    {
+      "timestamp": "2026-05-29T10:11:00Z",
+      "type": "Warning",
+      "reason": "OOMKilling",
+      "object": "pod/catalog-api-7bd5799df-abc12",
+      "message": "Memory cgroup out of memory: Kill process 1234 (catalog-api) score 1000 or sacrifice child"
+    },
+    {
+      "timestamp": "2026-05-29T10:11:30Z",
+      "type": "Warning",
+      "reason": "BackOff",
+      "object": "pod/catalog-api-7bd5799df-abc12",
+      "message": "Back-off restarting failed container"
+    },
+    {
+      "timestamp": "2026-05-29T10:12:00Z",
+      "type": "Warning",
+      "reason": "OOMKilling",
+      "object": "pod/catalog-api-7bd5799df-xdspt",
+      "message": "Memory cgroup out of memory: Kill process 5678 (catalog-api) score 1000 or sacrifice child"
+    }
+  ],
+  "ranked_evidence": [
+    {
+      "service": "catalog-api",
+      "signal_type": "oom",
+      "severity": "critical",
+      "summary": "Pod catalog-api-7bd5799df-xdspt OOMKilled exit code 137 — memory limit 512Mi exceeded",
+      "source": "k8s",
+      "agent": "k8s",
+      "rank_score": 0.95,
+      "evidence_role": "root_cause",
+      "confidence": 0.95,
+      "timestamp": "2026-05-29T10:12:00Z",
+      "raw_ref": "pod/catalog-api-7bd5799df-xdspt"
+    },
+    {
+      "service": "catalog-api",
+      "signal_type": "restart",
+      "severity": "error",
+      "summary": "Pod catalog-api-7bd5799df-xdspt restarted 3 times — memory pressure",
+      "source": "k8s",
+      "agent": "k8s",
+      "rank_score": 0.80,
+      "evidence_role": "root_cause",
+      "confidence": 0.85,
+      "timestamp": "2026-05-29T10:11:00Z",
+      "raw_ref": "pod/catalog-api-7bd5799df-xdspt"
+    }
+  ]
+}

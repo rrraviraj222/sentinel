@@ -1,0 +1,87 @@
+metadata:
+  labels:
+    app.example.com/Application: Sentinel
+    app.example.com/ProcessName: sentinel
+    app.example.com/CostCenter: Deployments
+    app.example.com/Environment: RC
+    app.example.com/ProjectName: ProductTeam
+    app.example.com/CreatedBy: developer
+
+image:
+  repository: 123456789012.dkr.ecr.eu-west-1.amazonaws.com/ai-platform/sentinel
+  pullPolicy: IfNotPresent
+  tag: 
+
+app_version: 
+
+nameOverride: ""
+fullnameOverride: ""
+
+serviceAccount:
+  create: true
+  annotations: {}
+  name: "sentinel"
+
+deploymentAnnotations: {}
+
+podAnnotations: {}
+
+podSecurityContext: {}
+
+securityContext: {}
+
+env: []
+
+probes:
+  enable: false
+  path: /health
+
+containerPort: 8501
+
+ingress:
+  enabled: false
+  className: "alb"
+  annotations:
+    alb.ingress.kubernetes.io/load-balancer-attributes: idle_timeout.timeout_seconds=1200
+    alb.ingress.kubernetes.io/certificate-arn: arn:aws:acm:eu-west-1:123456789012:certificate/example-cert-id
+    alb.ingress.kubernetes.io/scheme: internal
+    alb.ingress.kubernetes.io/target-type: ip
+  hosts:
+    - host: sentinel.platform.local
+      paths: []
+  tls: []
+
+resources:
+  limits:
+    cpu: "4"
+    memory: 8Gi
+  requests:
+    cpu: "2"
+    memory: 4Gi
+
+autoscaling:
+  enabled: false
+  minReplicas: 1
+  maxReplicas: 5
+  targetCPUUtilizationPercentage: 80
+  targetMemoryUtilizationPercentage: 80
+
+replicaCount: 1
+
+budget:
+  minAvailable: 0
+
+nodeSelector:
+  arch: arm64
+
+tolerations:
+  - key: "arch"
+    operator: "Equal"
+    value: "arm64"
+    effect: "NoSchedule"
+
+affinity: {}
+
+# OTEL configuration (defaults)
+otelconfig:
+  otlpurl: ""

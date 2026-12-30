@@ -1,0 +1,16 @@
+{
+  "id": "incident_003",
+  "description": "Direct K8s query — pod status check, no RCA",
+  "query": "show pods in production",
+  "reported_service": "",
+  "expected_intent": "K8S_ONLY",
+  "expected_root_service": null,
+  "expected_t0_signal": null,
+  "expected_confidence": null,
+  "expected_causal_chain": [],
+  "expected_pivot_count": 0,
+  "ranked_evidence": [],
+  "timeline": [],
+  "dependency_map": {"edges": []},
+  "agent_findings": []
+}

@@ -1,0 +1,73 @@
+{
+  "_comment": "Signal configuration for Sentinel RCA agent. Editable via Signal Config UI. Synced to S3.",
+  "_last_modified": "",
+  "source_weights": {
+    "_comment": "How much to trust evidence from each data source. Used by evidence fusion.",
+    "logs": 0.85,
+    "trace": 0.9,
+    "deployment": 0.8,
+    "historical_incident": 0.6,
+    "runtime_dependency": 0.8,
+    "knowledge_base": 0.5
+  },
+  "fusion": {
+    "_comment": "Bonuses applied during evidence fusion scoring.",
+    "source_diversity_bonus": 0.1,
+    "signal_diversity_bonus": 0.05,
+    "upstream_boost": 0.25
+  },
+  "metric_thresholds": {
+    "_comment": "Global fallback thresholds when service-specific ones are not configured.",
+    "memory_spike_ratio": 0.9,
+    "memory_warning_ratio": 0.8,
+    "cpu_spike_ratio": 0.85,
+    "cpu_warning_ratio": 0.7,
+    "restart_spike_count": 4,
+    "restart_warning_count": 3,
+    "latency_spike_ms": 5000,
+    "latency_warning_ms": 2000,
+    "error_rate_spike_pct": 10.0,
+    "error_rate_warning_pct": 5.0
+  },
+  "t0_detection": {
+    "_comment": "Controls for the T0 (incident start) detection engine.",
+    "bucket_seconds": 30,
+    "min_buckets_for_cusum_drift": 8,
+    "ensemble_agreement_threshold": 0.7,
+    "min_agreement_votes": 2,
+    "agreement_boost_threshold": 0.6,
+    "correlation_boost_cap": 1.5,
+    "sensitivity": 2.0
+  },
+  "adaptive_window": {
+    "_comment": "Controls for automatic time-window expansion when initial search finds nothing.",
+    "expansion_steps_minutes": [
+      2,
+      5,
+      15,
+      30
+    ],
+    "confidence_threshold": 0.7
+  },
+  "range_thresholds": {
+    "_comment": "Controls for baseline calculation and threshold generation.",
+    "baseline_days": 7,
+    "memory_buffer": 0.05,
+    "cpu_buffer": 1.2,
+    "latency_buffer": 2.0,
+    "restart_buffer": 2
+  },
+  "boost_overrides": {
+    "_comment": "Manual boost overrides for specific signal+service combinations. Format: 'signal:service': boost_value"
+  },
+  "signal_weights": {
+    "test2": 0.78,
+    "config": 0.9
+  },
+  "signal_priority": {
+    "test2": 5
+  },
+  "signal_roles": {
+    "test2": "symptom"
+  }
+}

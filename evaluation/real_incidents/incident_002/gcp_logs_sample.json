@@ -1,0 +1,64 @@
+{
+  "project_id": "your-gcp-project-id",
+  "query_window": "2026-05-28T15:50:00Z to 2026-05-28T16:30:00Z",
+  "log_entries": [
+    {
+      "timestamp": "2026-05-28T16:18:05Z",
+      "severity": "ERROR",
+      "service": "inventory-api",
+      "message": "grpc: deadline exceeded  downstream service took 8200ms, timeout is 5000ms",
+      "http_status": 503,
+      "trace_id": "def789ghi012"
+    },
+    {
+      "timestamp": "2026-05-28T16:18:10Z",
+      "severity": "ERROR",
+      "service": "inventory-api",
+      "message": "context deadline exceeded after 5001ms  grpc call to n1-strategy-api",
+      "http_status": 503,
+      "trace_id": "def789ghi013"
+    },
+    {
+      "timestamp": "2026-05-28T16:20:00Z",
+      "severity": "ERROR",
+      "service": "inventory-api",
+      "message": "error rate spike: 45% of requests returning 503 in last 60s",
+      "trace_id": "def789ghi014"
+    }
+  ],
+  "metrics": {
+    "p99_latency_before": "210ms",
+    "p99_latency_after": "8200ms",
+    "error_rate_before": "0.1%",
+    "error_rate_after": "45%",
+    "spike_start": "2026-05-28T16:18:00Z"
+  },
+  "ranked_evidence": [
+    {
+      "service": "inventory-api",
+      "signal_type": "latency",
+      "severity": "error",
+      "summary": "p99 latency spiked from 210ms to 8200ms  gRPC deadline exceeded after timeout reduced to 5s",
+      "source": "gcp",
+      "agent": "gcp",
+      "rank_score": 0.45,
+      "evidence_role": "symptom",
+      "confidence": 0.75,
+      "timestamp": "2026-05-28T16:18:00Z",
+      "raw_ref": "gcp_log/def789ghi012"
+    },
+    {
+      "service": "inventory-api",
+      "signal_type": "error_log",
+      "severity": "error",
+      "summary": "45% error rate  gRPC deadline exceeded errors after deployment",
+      "source": "gcp",
+      "agent": "gcp",
+      "rank_score": 0.35,
+      "evidence_role": "symptom",
+      "confidence": 0.7,
+      "timestamp": "2026-05-28T16:20:00Z",
+      "raw_ref": "gcp_log/def789ghi014"
+    }
+  ]
+}

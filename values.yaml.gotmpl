@@ -1,0 +1,168 @@
+image:
+  tag: {{ requiredEnv "CI_COMMIT_TAG" }}
+
+serviceAccount:
+  annotations:
+    eks.amazonaws.com/role-arn: arn:aws:iam::123456789012:role/sentinel
+
+ingress:
+  enabled: true
+  className: "alb"
+  annotations:
+    alb.ingress.kubernetes.io/scheme: internal
+    alb.ingress.kubernetes.io/target-type: ip
+    alb.ingress.kubernetes.io/listen-ports: '[{"HTTPS":443}]'
+    alb.ingress.kubernetes.io/certificate-arn: {{ .Values.certificate }}
+    alb.ingress.kubernetes.io/load-balancer-attributes: idle_timeout.timeout_seconds=300
+    alb.ingress.kubernetes.io/group.name: alb-{{ .Release.Namespace }}
+    alb.ingress.kubernetes.io/healthcheck-path: /health
+    alb.ingress.kubernetes.io/healthcheck-protocol: HTTP
+  hosts:
+  - host: {{ .Values.service_domain }}
+    paths:
+    - path: /*
+      pathType: ImplementationSpecific
+  - host: {{ .Values.public_domain }}
+    paths:
+    - path: /*
+      pathType: ImplementationSpecific
+
+podAnnotations:
+  linkerd.io/inject: enabled
+  iam.amazonaws.com/role: arn:aws:iam::123456789012:role/sentinel
+
+env:
+# ── AWS / Bedrock ──────────────────────────────────────────
+- name: AWS_REGION
+  value: "eu-west-1"
+- name: BEDROCK_REGION
+  value: "eu-west-1"
+- name: AWS_BEDROCK_PROFILE
+  value: ""
+- name: BEDROCK_MODEL_ID
+  value: "arn:aws:bedrock:eu-west-1:123456789012:application-inference-profile/your-profile-id"
+- name: BEDROCK_BASE_MODEL_ID
+  value: "eu.anthropic.claude-sonnet-4-6"
+- name: BEDROCK_PROVIDER
+  value: "anthropic"
+- name: BEDROCK_TEMPERATURE
+  value: "0"
+- name: BEDROCK_MAX_TOKENS
+  value: "4096"
+- name: BEDROCK_KB_ID
+  value: ""
+
+# ── LLM Token Budgets ─────────────────────────────────────
+- name: LLM_TOKENS_COMPRESS
+  value: "600"
+- name: LLM_TOKENS_SYNTHESIS_JSON
+  value: "1200"
+- name: LLM_TOKENS_SYNTHESIS_MD
+  value: "8000"
+- name: LLM_TOKENS_PARSER
+  value: "1500"
+- name: LLM_TOKENS_CORRELATE
+  value: "1000"
+- name: LLM_TOKENS_REGISTRY_MAP
+  value: "4000"
+- name: LLM_TOKENS_REGISTRY_RESOLVE
+  value: "200"
+- name: LLM_TOKENS_REGISTRY_ENRICH
+  value: "2000"
+
+# ── Context Window Limits ─────────────────────────────────
+- name: CTX_COMPRESS_THRESHOLD
+  value: "1500"
+- name: CTX_COMPRESS_INPUT_CHARS
+  value: "12000"
+- name: CTX_EVIDENCE_NO_COMPRESS
+  value: "12000"
+- name: CTX_EVIDENCE_DEFAULT
+  value: "4000"
+- name: CTX_LOG_PIPELINE_FALLBACK
+  value: "4000"
+- name: CTX_T0_CONTEXT_CHARS
+  value: "2000"
+- name: UI_MAX_INPUT_CHARS
+  value: "32000"
+
+# ── GCP ────────────────────────────────────────────────────
+- name: GCP_PROJECTS
+  value: "my-gcp-project-prod"
+- name: GCP_TRACE_SCOPES
+  value: "my-gcp-project-prod"
+- name: GCLOUD_PATH
+  value: "gcloud"
+
+# ── Kubernetes / EKS ───────────────────────────────────────
+- name: DEFAULT_NAMESPACE
+  value: "production"
+- name: EKS_CLUSTER_MAPPING
+  value: '{"eu-west-1": "MY-EKS-CLUSTER"}'
+
+# ── GitLab ─────────────────────────────────────────────────
+- name: GITLAB_TOKEN
+  value: ""
+- name: GITLAB_TOKEN_MAP
+  value: "my-org/platform=GITLAB_TOKEN_TEAM,my-org/products=GITLAB_TOKEN_ORG"
+- name: GITLAB_TOKEN_TEAM
+  value: {{ requiredEnv "GITLAB_TOKEN_TEAM" | quote }}
+- name: GITLAB_TOKEN_ORG
+  value: {{ requiredEnv "GITLAB_TOKEN_ORG" | quote }}
+- name: GITLAB_REPO_URL
+  value: "https://gitlab.com/my-org/platform/services"
+- name: GITLAB_GROUP_ID
+  value: ""
+- name: GITLAB_GROUP_URLS
+  value: "https://gitlab.com/my-org/platform/services,https://gitlab.com/my-org/products"
+
+# ── Confluence ─────────────────────────────────────────────
+- name: CONFLUENCE_EMAIL
+  value: ""
+- name: CONFLUENCE_TOKEN
+  value: ""
+- name: CONFLUENCE_BASE_URL
+  value: "https://example.atlassian.net/wiki"
+
+# ── Prometheus ─────────────────────────────────────────────
+- name: PROMETHEUS_URL
+  value: "http://prometheus:9090"
+- name: PROMETHEUS_DEPLOY_URL
+  value: "http://prometheus:9090"
+
+# ── OpenTelemetry ──────────────────────────────────────────
+- name: OTEL_ENABLED
+  value: "true"
+- name: OTEL_SERVICE_NAME
+  value: "sentinel-rca"
+- name: OTEL_EXPORTER_OTLP_ENDPOINT
+  value: "http://localhost:4318"
+
+# ── Misc ───────────────────────────────────────────────────
+- name: USER_TIMEZONE
+  value: "UTC"
+- name: LOG_LEVEL
+  value: "INFO"
+- name: TRANSFORMERS_NO_ADVISORY_WARNINGS
+  value: "1"
+- name: TOKENIZERS_PARALLELISM
+  value: "false"
+
+# ── S3 Log Shipping ────────────────────────────────────────
+- name: S3_LOG_BUCKET
+  value: "my-s3-log-bucket"
+- name: S3_LOG_PREFIX
+  value: "rca-logs"
+- name: S3_LOG_REGION
+  value: "eu-west-1"
+
+resources:
+  limits:
+    cpu: "4"
+    memory: 8Gi
+  requests:
+    cpu: "2"
+    memory: 4Gi
+
+otelconfig:
+  otlpurl: otel-traces.monitoring.example.com:4318

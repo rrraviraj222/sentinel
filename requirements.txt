@@ -1,0 +1,32 @@
+langchain>=0.2.0
+langgraph>=0.1.0
+langchain-aws>=0.2.0
+python-dotenv>=1.0.0
+boto3>=1.34.0
+pydantic>=2.0.0
+kubernetes>=28.0.0
+beautifulsoup4>=4.12.0
+langgraph-checkpoint-sqlite>=1.0.0
+sentence-transformers>=2.2.0
+torchvision>=0.17.0
+faiss-cpu>=1.7.0
+neo4j>=5.0.0
+requests>=2.28.0
+google-auth>=2.22.0
+google-cloud-logging>=3.5.0
+google-cloud-bigquery>=3.20.0
+db-dtypes>=1.2.0
+streamlit>=1.35.0
+
+# Auth - JWT validation
+PyJWT>=2.8.0
+cryptography>=41.0.0
+
+# OpenTelemetry — OTLP export to sidecar collector
+opentelemetry-api>=1.20.0
+opentelemetry-sdk>=1.20.0
+opentelemetry-exporter-otlp-proto-http>=1.20.0
+opentelemetry-semantic-conventions>=0.41b0
+
+# Testing
+pytest>=8.0.0

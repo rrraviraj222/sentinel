@@ -1,0 +1,49 @@
+{
+  "namespace": "production",
+  "pods": [
+    {
+      "name": "inventory-api-6d8f9c-abc01",
+      "status": "Running",
+      "restart_count": 0,
+      "container": "inventory-api",
+      "memory_limit": "2Gi",
+      "memory_usage": "890Mi",
+      "cpu_limit": "2000m",
+      "cpu_usage": "1800m"
+    },
+    {
+      "name": "inventory-api-6d8f9c-abc02",
+      "status": "Running",
+      "restart_count": 0,
+      "container": "inventory-api",
+      "memory_limit": "2Gi",
+      "memory_usage": "920Mi",
+      "cpu_limit": "2000m",
+      "cpu_usage": "1950m"
+    }
+  ],
+  "events": [
+    {
+      "timestamp": "2026-05-28T16:18:00Z",
+      "type": "Warning",
+      "reason": "Unhealthy",
+      "object": "pod/inventory-api-6d8f9c-abc01",
+      "message": "Readiness probe failed: HTTP probe failed with statuscode: 503"
+    }
+  ],
+  "ranked_evidence": [
+    {
+      "service": "inventory-api",
+      "signal_type": "latency",
+      "severity": "error",
+      "summary": "CPU near limit (1950m/2000m) — high CPU causing slow responses",
+      "source": "k8s",
+      "agent": "k8s",
+      "rank_score": 0.45,
+      "evidence_role": "contributing_factor",
+      "confidence": 0.65,
+      "timestamp": "2026-05-28T16:20:00Z",
+      "raw_ref": "pod/inventory-api-6d8f9c-abc02"
+    }
+  ]
+}

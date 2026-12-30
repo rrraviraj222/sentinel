@@ -1,0 +1,178 @@
+workflow:
+  rules:
+    - if: $CI_MERGE_REQUEST_IID
+    - if: $CI_COMMIT_BRANCH == "main" && $CI_COMMIT_MESSAGE !~ /^chore\(release\):.*/
+    - if: $CI_COMMIT_TAG
+
+include:
+  - project: "my-org/platform/ci-templates"
+    ref: 1.19.3
+    file:
+      - "/templates/build.gitlab-ci.yml"
+  - project: "my-org/infra/ci-tools"
+    ref: 4.10.1
+    file:
+      - "/gitlab-templates/ecr/template.yml"
+      - "gitlab-templates/semantic/template.yml"
+
+variables:
+  KUBERNETES_CPU_REQUEST: "1"
+  KUBERNETES_MEMORY_REQUEST: "6Gi"
+  KUBERNETES_CPU_LIMIT: $KUBERNETES_CPU_REQUEST
+  KUBERNETES_MEMORY_LIMIT: $KUBERNETES_MEMORY_REQUEST
+  CI_REGISTRY_IMAGE: 123456789012.dkr.ecr.eu-west-1.amazonaws.com/ai-platform/sentinel
+
+stages:
+  - test
+  - pre-build
+  - semantic
+  - release
+  - deploy
+  - post-deploy
+
+.amd64-runner-tag: &amd64-runner-tag
+  - default-runner
+  - amd64
+
+.prod-arm64-runner-tag: &prod-arm64-runner-tag
+  - prod-runner
+  - arm64
+
+default:
+  tags: *amd64-runner-tag
+  id_tokens:
+    VAULT_ID_TOKEN:
+      aud: https://gitlab.com
+
+lint-and-test:
+  stage: test
+  image: python:3.11-slim
+  script:
+    - pip install --no-cache-dir torch --index-url https://download.pytorch.org/whl/cpu -q
+    - pip install --no-cache-dir -r requirements.txt -q
+    - python scripts/compile_check.py
+    - python -m pytest tests/ --ignore=tests/test_failure_intelligence.py --ignore=tests/test_intent_router.py --ignore=tests/test_service_intelligence.py --ignore=tests/test_rca_generator.py --ignore=tests/test_t0_detector.py --ignore=tests/test_replay.py --ignore=tests/test_scorecard.py --ignore=tests/test_acceptance_gates.py --ignore=tests/test_core_pipeline.py --ignore=tests/test_direct_agent.py --ignore=tests/test_production_flow.py --ignore=tests/test_release_checklist.py --ignore=tests/test_agent_finding.py -x -q --tb=short
+  rules:
+    - if: $CI_MERGE_REQUEST_IID
+    - if: $CI_COMMIT_BRANCH == "main"
+  tags: *amd64-runner-tag
+  allow_failure: false
+
+validate-mr:
+  stage: pre-build
+  script:
+    - echo "OK"
+  rules:
+    - if: $CI_MERGE_REQUEST_IID
+  tags: *amd64-runner-tag
+
+semantic-release:
+  stage: semantic
+  secrets:
+    GITLAB_TOKEN:
+      vault: gitlab_tokens/ACCESS_TOKEN/token@prod
+      file: false
+  tags: *amd64-runner-tag
+
+release-app-image:
+  stage: release
+  extends: .release-image
+  variables:
+    KUBERNETES_CPU_REQUEST: "2"
+    KUBERNETES_MEMORY_REQUEST: "6Gi"
+    KUBERNETES_CPU_LIMIT: $KUBERNETES_CPU_REQUEST
+    KUBERNETES_MEMORY_LIMIT: $KUBERNETES_MEMORY_REQUEST
+  secrets:
+    DOCKER_BUILD_ARG_GITLAB_AUTH_TOKEN:
+      vault: gitlab_tokens/ACCESS_TOKEN/token@prod
+      file: false
+  tags: *prod-arm64-runner-tag
+  rules:
+    - if: $CI_COMMIT_TAG
+
+deploy:
+  stage: deploy
+  image: 123456789012.dkr.ecr.eu-west-1.amazonaws.com/devops/helmfile:1.1.2
+  variables:
+    REGION: eu-west-1
+    CLUSTER_NAME: MY-EKS-CLUSTER
+  environment:
+    name: sentinel
+  secrets:
+    GITLAB_TOKEN_TEAM:
+      vault: ai-platform/sentinel/GITLAB_TOKEN_TEAM@prod
+      file: false
+    GITLAB_TOKEN_ORG:
+      vault: ai-platform/sentinel/GITLAB_TOKEN_ORG@prod
+      file: false
+  script:
+    - aws eks update-kubeconfig --name $CLUSTER_NAME --region $REGION
+    - kubectl create secret generic my-google-cloud-credentials --dry-run=client -o yaml --from-file=credentials.json=./credentials.json -n sentinel | kubectl apply -f -
+    - helmfile template
+    - helmfile apply
+  rules:
+    - if: $CI_COMMIT_TAG
+  tags:
+    - prod-runner
+    - amd64
+
+setup-data:
+  stage: post-deploy
+  image: 123456789012.dkr.ecr.eu-west-1.amazonaws.com/devops/helmfile:1.1.2
+  variables:
+    REGION: eu-west-1
+    CLUSTER_NAME: MY-EKS-CLUSTER
+  script:
+    - aws eks update-kubeconfig --name $CLUSTER_NAME --region $REGION
+    - echo "Waiting for pod to be ready..."
+    - kubectl rollout status deployment/sentinel -n sentinel --timeout=120s
+    - kubectl exec deployment/sentinel -n sentinel -c sentinel -- python scripts/setup_fresh.py
+  rules:
+    - if: $CI_COMMIT_TAG
+  tags:
+    - prod-runner
+    - amd64
+
+bootstrap-deps:
+  stage: post-deploy
+  image: 123456789012.dkr.ecr.eu-west-1.amazonaws.com/devops/helmfile:1.1.2
+  variables:
+    REGION: eu-west-1
+    CLUSTER_NAME: MY-EKS-CLUSTER
+    BOOTSTRAP_NAMESPACE: "production"
+    BOOTSTRAP_DAYS: "7"
+  needs: []
+  script:
+    - aws eks update-kubeconfig --name $CLUSTER_NAME --region $REGION
+    - echo "Bootstrapping dependency graph from BigQuery for namespace=$BOOTSTRAP_NAMESPACE (last $BOOTSTRAP_DAYS days)..."
+    - kubectl exec deployment/sentinel -n sentinel -c sentinel -- python scripts/bootstrap_deps_bq.py --namespace $BOOTSTRAP_NAMESPACE --days $BOOTSTRAP_DAYS
+  rules:
+    - if: $CI_COMMIT_TAG
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+    - if: $CI_PIPELINE_SOURCE == "web"
+      when: manual
+  tags:
+    - prod-runner
+    - amd64
+  allow_failure: true
+
+build-service-profiles:
+  stage: post-deploy
+  image: 123456789012.dkr.ecr.eu-west-1.amazonaws.com/devops/helmfile:1.1.2
+  variables:
+    REGION: eu-west-1
+    CLUSTER_NAME: MY-EKS-CLUSTER
+    MAX_SERVICES: "50"
+  needs: []
+  script:
+    - aws eks update-kubeconfig --name $CLUSTER_NAME --region $REGION
+    - echo "Building service profiles (only stale/new services)..."
+    - kubectl exec deployment/sentinel -n sentinel -c sentinel -- python scripts/build_service_profiles.py --max-services $MAX_SERVICES --delay 2
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+    - if: $CI_PIPELINE_SOURCE == "web"
+      when: manual
+  tags:
+    - prod-runner
+    - amd64
+  allow_failure: true

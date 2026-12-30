@@ -1,0 +1,28 @@
+{
+  "id": "incident_002",
+  "description": "Deployment regression: inventory-api timeout config change causes latency spike and 503s",
+  "expected_intent": "FULL_INCIDENT",
+  "expected_root_service": "inventory-api",
+  "expected_reported_service": "inventory-api",
+  "expected_t0_signal": "deployment",
+  "expected_t0_service": "inventory-api",
+  "expected_t0_timestamp_approx": "2026-05-28T16:00:00Z",
+  "expected_confidence": "medium",
+  "expected_causal_chain": ["inventory-api"],
+  "expected_pivot_count": 0,
+  "expected_rca": {
+    "what_happened": "inventory-api latency spiked from 200ms to 8000ms and began returning 503 errors after MR #142 was deployed",
+    "why_it_happened": "MR #142 changed the gRPC timeout from 30s to 5s. Downstream services that take 6-10s to respond now hit the timeout, causing cascading 503 errors.",
+    "short_term_fix": "Roll back MR #142 or revert timeout to 30s via config change",
+    "long_term_fix": "Add canary deployment for timeout config changes. Add integration test that validates timeout values against p99 latency of downstream services.",
+    "confidence": "medium",
+    "limitations": ["No previous crash logs — pods did not restart"]
+  },
+  "scorecard_weights": {
+    "intent": 1,
+    "evidence_quality": 5,
+    "t0_detection": 1,
+    "root_service": 1,
+    "rca_quality": 5
+  }
+}

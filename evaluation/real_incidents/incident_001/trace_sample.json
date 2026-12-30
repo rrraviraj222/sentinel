@@ -1,0 +1,36 @@
+{
+  "trace_id": "abc123def456",
+  "root_span": {
+    "service": "schedulering-service",
+    "operation": "POST /api/v1/plans",
+    "start_time": "2026-05-29T10:13:45Z",
+    "duration_ms": 5023,
+    "status": "error",
+    "http_status": 503
+  },
+  "child_spans": [
+    {
+      "service": "catalog-api",
+      "operation": "GET /api/v1/product-data",
+      "start_time": "2026-05-29T10:13:45.100Z",
+      "duration_ms": 4900,
+      "status": "error",
+      "error": "connection refused — pod restarting"
+    }
+  ],
+  "ranked_evidence": [
+    {
+      "service": "catalog-api",
+      "signal_type": "trace",
+      "severity": "error",
+      "summary": "catalog-api span failed with connection refused — pod was restarting due to OOM",
+      "source": "gcp",
+      "agent": "gcp",
+      "rank_score": 0.40,
+      "evidence_role": "contributing_factor",
+      "confidence": 0.75,
+      "timestamp": "2026-05-29T10:13:45Z",
+      "raw_ref": "trace/abc123def456"
+    }
+  ]
+}

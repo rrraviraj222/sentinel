@@ -1,0 +1,45 @@
+{
+  "project_id": "your-gcp-project-id",
+  "query_window": "2026-05-29T10:00:00Z to 2026-05-29T10:30:00Z",
+  "log_entries": [
+    {
+      "timestamp": "2026-05-29T10:13:45Z",
+      "severity": "ERROR",
+      "service": "schedulering-service",
+      "message": "upstream connect error or disconnect/reset before headers. reset reason: connection failure, transport failure reason: delayed connect error: 111",
+      "http_status": 503,
+      "trace_id": "abc123def456"
+    },
+    {
+      "timestamp": "2026-05-29T10:13:50Z",
+      "severity": "ERROR",
+      "service": "schedulering-service",
+      "message": "rpc error: code = Unavailable desc = connection refused  catalog-api:8080",
+      "http_status": 503,
+      "trace_id": "abc123def457"
+    },
+    {
+      "timestamp": "2026-05-29T10:14:00Z",
+      "severity": "ERROR",
+      "service": "schedulering-service",
+      "message": "503 Service Unavailable  catalog-api health check failed",
+      "http_status": 503,
+      "trace_id": "abc123def458"
+    }
+  ],
+  "ranked_evidence": [
+    {
+      "service": "schedulering-service",
+      "signal_type": "error_log",
+      "severity": "error",
+      "summary": "503 service unavailable  upstream catalog-api connection refused",
+      "source": "gcp",
+      "agent": "gcp",
+      "rank_score": 0.35,
+      "evidence_role": "symptom",
+      "confidence": 0.6,
+      "timestamp": "2026-05-29T10:14:00Z",
+      "raw_ref": "gcp_log/abc123def458"
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "service": "catalog-api",
+  "recent_mrs": [
+    {
+      "mr_id": 138,
+      "title": "chore: update logging format",
+      "author": "dev-team",
+      "merged_at": "2026-05-27T14:00:00Z",
+      "days_before_incident": 2,
+      "risk": "low",
+      "changed_files": ["src/logging/formatter.py"]
+    }
+  ],
+  "last_deployment": "2026-05-27T14:30:00Z",
+  "days_since_deploy": 2,
+  "ranked_evidence": [
+    {
+      "service": "catalog-api",
+      "signal_type": "deployment",
+      "severity": "info",
+      "summary": "Last deployment 2 days ago — low-risk logging change, unlikely cause",
+      "source": "code",
+      "agent": "code",
+      "rank_score": 0.20,
+      "evidence_role": "noise",
+      "confidence": 0.3,
+      "timestamp": "2026-05-27T14:30:00Z",
+      "raw_ref": "mr/138"
+    }
+  ]
+}

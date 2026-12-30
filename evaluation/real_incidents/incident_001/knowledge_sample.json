@@ -1,0 +1,45 @@
+{
+  "dependency_map": {
+    "edges": [
+      {
+        "from": "schedulering-service",
+        "to": "catalog-api",
+        "protocol": "grpc",
+        "endpoint": "/api/v1/product-data",
+        "confidence": 0.92,
+        "stale": false,
+        "observations": 1240
+      },
+      {
+        "from": "catalog-api",
+        "to": "postgres-primary",
+        "protocol": "tcp",
+        "endpoint": "5432",
+        "confidence": 0.88,
+        "stale": false,
+        "observations": 8900
+      }
+    ]
+  },
+  "blast_radius": {
+    "root_service": "catalog-api",
+    "directly_impacted": ["schedulering-service"],
+    "indirectly_impacted": ["n1-strategy-api"],
+    "severity": "high"
+  },
+  "ranked_evidence": [
+    {
+      "service": "catalog-api",
+      "signal_type": "dependency",
+      "severity": "error",
+      "summary": "schedulering-service depends on catalog-api via gRPC — catalog-api OOM caused upstream 503s",
+      "source": "knowledge",
+      "agent": "knowledge",
+      "rank_score": 0.55,
+      "evidence_role": "contributing_factor",
+      "confidence": 0.85,
+      "timestamp": null,
+      "raw_ref": "dep_map/edge:schedulering-service->catalog-api"
+    }
+  ]
+}

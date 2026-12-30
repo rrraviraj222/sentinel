@@ -1,0 +1,38 @@
+{
+  "dependency_map": {
+    "edges": [
+      {
+        "from": "inventory-api",
+        "to": "n1-strategy-api",
+        "protocol": "grpc",
+        "endpoint": "/api/v1/strategy",
+        "confidence": 0.88,
+        "stale": false,
+        "observations": 5600,
+        "p99_latency_ms": 7800
+      }
+    ]
+  },
+  "blast_radius": {
+    "root_service": "inventory-api",
+    "directly_impacted": [],
+    "indirectly_impacted": [],
+    "severity": "medium",
+    "note": "inventory-api is a leaf service — no downstream dependents affected"
+  },
+  "ranked_evidence": [
+    {
+      "service": "inventory-api",
+      "signal_type": "dependency",
+      "severity": "warning",
+      "summary": "n1-strategy-api p99 latency is 7800ms — exceeds new 5s timeout set in MR #142",
+      "source": "knowledge",
+      "agent": "knowledge",
+      "rank_score": 0.60,
+      "evidence_role": "contributing_factor",
+      "confidence": 0.80,
+      "timestamp": null,
+      "raw_ref": "dep_map/edge:inventory-api->n1-strategy-api"
+    }
+  ]
+}

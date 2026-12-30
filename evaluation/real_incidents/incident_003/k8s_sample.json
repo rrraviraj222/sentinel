@@ -1,0 +1,55 @@
+{
+  "namespace": "production",
+  "pods": [
+    {
+      "name": "inventory-api-6d8f9c-abc01",
+      "status": "Running",
+      "restart_count": 2,
+      "container": "inventory-api",
+      "last_restart": "2026-05-29T09:45:00Z",
+      "restart_reason": "OOMKilled"
+    },
+    {
+      "name": "inventory-api-6d8f9c-abc02",
+      "status": "Running",
+      "restart_count": 0,
+      "container": "inventory-api"
+    },
+    {
+      "name": "inventory-api-6d8f9c-abc03",
+      "status": "Running",
+      "restart_count": 1,
+      "container": "inventory-api",
+      "last_restart": "2026-05-29T08:30:00Z",
+      "restart_reason": "Error"
+    }
+  ],
+  "ranked_evidence": [
+    {
+      "service": "inventory-api",
+      "signal_type": "restart",
+      "severity": "warning",
+      "summary": "inventory-api-6d8f9c-abc01 restarted 2 times — last restart due to OOMKilled at 09:45",
+      "source": "k8s",
+      "agent": "k8s",
+      "rank_score": 0.70,
+      "evidence_role": "root_cause",
+      "confidence": 0.80,
+      "timestamp": "2026-05-29T09:45:00Z",
+      "raw_ref": "pod/inventory-api-6d8f9c-abc01"
+    },
+    {
+      "service": "inventory-api",
+      "signal_type": "restart",
+      "severity": "info",
+      "summary": "inventory-api-6d8f9c-abc03 restarted 1 time — reason: Error at 08:30",
+      "source": "k8s",
+      "agent": "k8s",
+      "rank_score": 0.50,
+      "evidence_role": "contributing_factor",
+      "confidence": 0.60,
+      "timestamp": "2026-05-29T08:30:00Z",
+      "raw_ref": "pod/inventory-api-6d8f9c-abc03"
+    }
+  ]
+}
